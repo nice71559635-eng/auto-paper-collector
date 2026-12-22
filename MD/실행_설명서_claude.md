@@ -143,7 +143,7 @@ python collect_papers_generic.py --append --max-papers 15
 | 6 | `python summarize_pdfs_generic.py --export-translation` | 자동 | 한글 구조화 요약 채움 + 설명용 영문 발췌(`번역작업/번역요청_XX.txt`+manifest) 생성 |
 | 7 | **Claude Code가 직접 번역** (§5) | AI 수행 | `번역요청_XX.txt` 읽어 `번역결과_XX.txt` 저장 |
 | 8 | `python merge_translation_generic.py` | 자동 | manifest 기준으로 '요약'에 `• 설명:` 병합 |
-| 9 | `python format_summary_excel.py` | 자동 | '요약' 열 가로 넓게 + 자동 줄바꿈 + 헤더 서식 |
+| 9 | `python format_summary_excel.py` | 자동 | '요약' 열 서식 + 작업 파일(checkpoint·백업 엑셀, 번역작업, 작업기록, 작업이력.md, 임시 폴더)을 휴지통으로. `--no-cleanup`이면 서식만 |
 
 ---
 

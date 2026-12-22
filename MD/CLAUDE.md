@@ -29,7 +29,7 @@
 | `download_oa_pdf_generic.py` | **5단계**: 실제 크롬(undetected_chromedriver)으로 봇차단 OA PDF를 사람 개입해 수집. **마지막 정리 과정에서 `{TOPIC}_total_pdf`만 남기고 원본 `{TOPIC}_pdf` 폴더를 정리(삭제)** |
 | `summarize_pdfs_generic.py` | **6단계**: PDF 본문으로 한글 구조화 요약 + 번역요청 파일 생성 |
 | `merge_translation_generic.py` | **8단계**: AI 번역 결과(7단계)를 엑셀 '요약'에 병합 |
-| `format_summary_excel.py` | **9단계**: 엑셀 서식 정리 |
+| `format_summary_excel.py` | **9단계**: 엑셀 서식 정리 + 작업 파일을 휴지통으로 정리(PDF 폴더와 최종 엑셀만 남김) |
 | `webapp/` | 로컬 웹 대시보드(Flask) — 9단계를 순서대로 실행하고 진행 상황을 보여줌. 한/영 화면 전환 |
 | `run_pipeline.py` | 위 스크립트들을 순서대로 자동 실행하는 오케스트레이터 |
 | `Download_program_for_thesis.py` | (셋업) 새 PC용 자동 설치·점검 — 라이브러리 9종(python-docx 포함)·Playwright·Chrome(winget)·파일배치 점검. `distutils` 호환 패치 내장(Python 3.12~3.14+) |

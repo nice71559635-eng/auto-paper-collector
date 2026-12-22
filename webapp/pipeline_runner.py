@@ -55,7 +55,7 @@ STAGES = [
      "kind": "ai", "script": None, "args": []},
     {"id": 8, "label": "8단계 · 번역 결과 병합", "label_en": "Stage 8 · Merge translations",
      "kind": "auto", "script": "merge_translation_generic.py", "args": []},
-    {"id": 9, "label": "9단계 · 엑셀 서식 정리", "label_en": "Stage 9 · Format Excel",
+    {"id": 9, "label": "9단계 · 엑셀 서식 · 파일 정리", "label_en": "Stage 9 · Format Excel & tidy up",
      "kind": "auto", "script": "format_summary_excel.py", "args": []},
 ]
 

@@ -53,7 +53,7 @@ The UI switches between Korean and English with one click ([Korean screenshots](
 | 6 | `summarize_pdfs_generic.py` | Extract text and write structured summaries; export text for translation |
 | 7 | *(Claude CLI)* | Translate the exported text with Claude |
 | 8 | `merge_translation_generic.py` | Merge translations back into the sheet |
-| 9 | `format_summary_excel.py` | Final Excel formatting |
+| 9 | `format_summary_excel.py` | Final Excel formatting + tidy-up (work files go to the Recycle Bin) |
 
 Stages can also be run one by one from PowerShell, or all together with `run_pipeline.py` (stages 1–5).
 
@@ -151,7 +151,11 @@ The dashboard also has a built-in tutorial (`/tutorial`).
 |---|---|
 | `논문 list/{TOPIC}_논문_list.xlsx` | Paper list, search evidence (keywords, relevance score), summaries |
 | `{TOPIC}_total_pdf/` | Downloaded PDFs |
-| `{TOPIC}_작업이력.md` | Work log with statistics and failure reasons |
+
+When Stage 9 finishes, only these two are left. Work files made along the way (checkpoint and
+backup workbooks, translation files, the work log `{TOPIC}_작업이력.md`, temporary folders) are
+moved to the **Recycle Bin**, so you can restore them if needed. Other files in the output folder
+are never touched.
 
 ## Principles
 

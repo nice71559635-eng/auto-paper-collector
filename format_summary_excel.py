@@ -5,11 +5,16 @@
 - 서식: 자동 줄 바꿈(wrap) + 위 정렬 + 열 너비 + 맑은 고딕 + 행 높이 자동 추정
 - 헤더: 굵게 + 배경색 + 가운데 정렬, 헤더 행 고정
 - 기존 '미확보' 노란색 등 다른 서식은 건드리지 않는다(openpyxl로 열어 그대로 저장).
+- 마무리: 서식 저장이 끝나면 결과 폴더의 작업 파일을 휴지통으로 보낸다(파일 정리).
+  남는 것은 {TOPIC}_total_pdf 폴더와 논문 list/{TOPIC}_논문_list.xlsx 두 가지뿐이다.
 
-실행: python format_summary_excel.py     (엑셀을 닫아둔 상태에서)
+실행: python format_summary_excel.py                (엑셀을 닫아둔 상태에서)
+      python format_summary_excel.py --no-cleanup   (파일 정리 없이 서식만)
 """
+import ctypes
 import re
 import sys
+from ctypes import wintypes
 from pathlib import Path
 
 from openpyxl import load_workbook
@@ -69,7 +74,94 @@ def est_row_height(text):
     return min(max(lines * 15.5 + 4, 30), 200)             # 줄당 15.5pt + 여백, 30~200 범위로 클램프
 
 
+# ── 파일 정리 ─────────────────────────────────────────────────────────────
+# 파이프라인이 만든 '작업 파일'만 이름으로 콕 집어 지운다. 결과 폴더(BASE)에는 사용자의
+# 다른 파일이 함께 있을 수 있으므로, 폴더를 통째로 비우거나 패턴으로 넓게 지우지 않는다.
+# 지우는 방식은 휴지통(되살릴 수 있음).
+XLSX_DIR = EXCEL.parent
+TRANS_DIR = cfg.BASE / "번역작업"
+WORKLOG_DIR = cfg.BASE / "작업기록"
+
+
+def _cleanup_targets():
+    """(경로, 설명) 목록. 존재하는 것만 돌려준다."""
+    t = cfg.TOPIC
+    items = [
+        (Path(cfg.CHECKPOINT_XLSX), "1단계 중간 저장 엑셀"),
+        (XLSX_DIR / f"{EXCEL.stem}_번역병합전_백업.xlsx", "번역 병합 전 백업 엑셀"),
+        (Path(cfg.LOG_MD), "작업 이력 로그"),
+        (Path(cfg.LANDING_STATE), "3단계 진행 기록"),
+        (WORKLOG_DIR / f"{t}_landing_state.json", "3단계 진행 기록"),
+        (cfg.PDF_DIR, "임시 PDF 폴더"),
+        (cfg.BASE / f"{t}_dl_tmp", "임시 다운로드 폴더"),
+    ]
+    if TRANS_DIR.is_dir():
+        for f in sorted(TRANS_DIR.iterdir()):
+            if f.is_file() and re.match(r"^번역(요청|결과)_\d+", f.name):
+                items.append((f, "번역 작업 파일"))
+    return [(p, why) for p, why in items if p.exists()]
+
+
+class _SHFILEOPSTRUCTW(ctypes.Structure):
+    _fields_ = [
+        ("hwnd", wintypes.HWND),
+        ("wFunc", wintypes.UINT),
+        ("pFrom", wintypes.LPCWSTR),
+        ("pTo", wintypes.LPCWSTR),
+        ("fFlags", ctypes.c_ushort),
+        ("fAnyOperationsAborted", wintypes.BOOL),
+        ("hNameMappings", ctypes.c_void_p),
+        ("lpszProgressTitle", wintypes.LPCWSTR),
+    ]
+
+
+def _to_recycle_bin(path: Path) -> bool:
+    """Windows 휴지통으로 보낸다. 확인 창·진행 창 없이 조용히 처리."""
+    FO_DELETE = 0x0003
+    FOF_SILENT, FOF_NOCONFIRMATION, FOF_ALLOWUNDO, FOF_NOERRORUI = 0x0004, 0x0010, 0x0040, 0x0400
+    op = _SHFILEOPSTRUCTW()
+    op.wFunc = FO_DELETE
+    op.pFrom = str(path.resolve()) + "\0"   # 목록 끝을 알리는 빈 문자(\0\0)
+    op.fFlags = FOF_SILENT | FOF_NOCONFIRMATION | FOF_ALLOWUNDO | FOF_NOERRORUI
+    rc = ctypes.windll.shell32.SHFileOperationW(ctypes.byref(op))
+    return rc == 0 and not op.fAnyOperationsAborted and not path.exists()
+
+
+def _remove_if_empty(folder: Path):
+    try:
+        if folder.is_dir() and not any(folder.iterdir()):
+            folder.rmdir()
+            print(f"  - 빈 폴더 정리: {folder.name}")
+    except OSError:
+        pass
+
+
+def cleanup_work_files():
+    print()
+    print("==== 파일 정리 (작업 파일 → 휴지통) ====")
+    targets = _cleanup_targets()
+    if not targets:
+        print("정리할 작업 파일이 없습니다.")
+    moved = failed = 0
+    for path, why in targets:
+        rel = path.relative_to(cfg.BASE) if path.is_relative_to(cfg.BASE) else path
+        if _to_recycle_bin(path):
+            moved += 1
+            print(f"  - 휴지통으로: {rel}  ({why})")
+        else:
+            failed += 1
+            print(f"  [건너뜀] {rel} — 다른 프로그램이 쓰고 있을 수 있습니다.")
+    _remove_if_empty(TRANS_DIR)
+    _remove_if_empty(WORKLOG_DIR)
+    if targets:
+        print(f"휴지통으로 보냄: {moved}개" + (f" / 건너뜀: {failed}개" if failed else ""))
+    print("남은 결과물:")
+    print(f"  - PDF  : {cfg.BASE / f'{cfg.TOPIC}_total_pdf'}")
+    print(f"  - 엑셀 : {EXCEL}")
+
+
 def main():
+    cleanup = "--no-cleanup" not in sys.argv[1:]
     if not EXCEL.exists():
         print(f"[중단] 엑셀이 없습니다: {EXCEL}")
         return
@@ -128,6 +220,9 @@ def main():
     print(f"불릿 변환·서식 적용: {changed}개 셀")
     print(f"열 너비 {COL_WIDTH} / 자동 줄바꿈 ON / 위 정렬 / 헤더 고정")
     print(f"저장: {EXCEL}")
+
+    if cleanup:
+        cleanup_work_files()
 
 
 if __name__ == "__main__":
