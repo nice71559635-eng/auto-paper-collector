@@ -37,13 +37,16 @@ class ClaudeCallError(RuntimeError):
 def _version_key(path: str) -> tuple:
     """'.../claude-code/2.1.219/claude.exe' 의 버전 폴더명을 숫자로 비교하기 위한 키.
 
+    최근 앱은 '.../claude-code/2.1.354/3c0bcad9fa80/claude.exe' 처럼 버전 폴더 아래에
+    해시 폴더를 하나 더 두므로, 위로 올라가며 처음 나오는 '숫자.숫자...' 폴더를 버전으로 본다.
     문자열 정렬을 쓰면 '2.1.9' 가 '2.1.219' 보다 뒤로 와서 옛 버전이 선택된다.
     """
-    name = Path(path).parent.name
-    try:
-        return tuple(int(x) for x in name.split("."))
-    except ValueError:
-        return (0,)
+    for part in Path(path).parents:
+        try:
+            return tuple(int(x) for x in part.name.split("."))
+        except ValueError:
+            continue
+    return (0,)
 
 
 def _candidate_patterns() -> list[str]:
@@ -51,6 +54,7 @@ def _candidate_patterns() -> list[str]:
 
     Claude 데스크톱 앱은 설치 방식에 따라 서로 다른 곳에 CLI를 둔다.
       - claude.ai에서 받은 일반 설치본 : %APPDATA%\\Claude\\claude-code\\{버전}\\claude.exe
+                                        (최근 버전은 {버전}\\{해시}\\claude.exe 로 한 단계 더 깊다)
       - Microsoft Store(MSIX) 설치본   : %LOCALAPPDATA%\\Packages\\Claude_*\\LocalCache\\Roaming\\...
     한쪽만 보면 다른 방식으로 설치한 PC에서 "설치돼 있는데 못 찾는" 문제가 생긴다.
     """
@@ -58,14 +62,18 @@ def _candidate_patterns() -> list[str]:
     local = os.environ.get("LOCALAPPDATA", "")
     home = os.environ.get("USERPROFILE", "")
     pats: list[str] = []
+    bundle_dirs: list[Path] = []  # 데스크톱 앱이 CLI를 넣어 두는 claude-code 폴더들
     if appdata:
-        pats.append(str(Path(appdata) / "Claude" / "claude-code" / "*" / "claude.exe"))
+        bundle_dirs.append(Path(appdata) / "Claude" / "claude-code")
         pats.append(str(Path(appdata) / "npm" / "claude.cmd"))
     if local:
-        pats.append(str(Path(local) / "Packages" / "Claude_*" / "LocalCache" / "Roaming"
-                        / "Claude" / "claude-code" / "*" / "claude.exe"))
-        pats.append(str(Path(local) / "Claude" / "claude-code" / "*" / "claude.exe"))
-        pats.append(str(Path(local) / "Programs" / "Claude" / "claude-code" / "*" / "claude.exe"))
+        bundle_dirs.append(Path(local) / "Packages" / "Claude_*" / "LocalCache" / "Roaming"
+                           / "Claude" / "claude-code")
+        bundle_dirs.append(Path(local) / "Claude" / "claude-code")
+        bundle_dirs.append(Path(local) / "Programs" / "Claude" / "claude-code")
+    for d in bundle_dirs:
+        pats.append(str(d / "*" / "claude.exe"))        # {버전}\claude.exe
+        pats.append(str(d / "*" / "*" / "claude.exe"))  # {버전}\{해시}\claude.exe
     if home:
         pats.append(str(Path(home) / ".local" / "bin" / "claude.exe"))
     return pats

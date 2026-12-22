@@ -197,14 +197,8 @@ btnCheck.addEventListener("click", async () => {
       alert(data.error);
       return;
     }
-    const body = $("#keyword-check-body");
-    body.innerHTML = "";
-    for (const row of data.results) {
-      const tr = document.createElement("tr");
-      const count = row.count === null ? t("lookup_failed") : t("papers_n", { n: row.count });
-      tr.innerHTML = `<td>${esc(row.keyword)}</td><td>${count}</td>`;
-      body.appendChild(tr);
-    }
+    lastKeywordResults = data.results;
+    renderKeywordResults();
     $("#keyword-check-result").classList.remove("hidden");
   } finally {
     btnCheck.disabled = false;
@@ -384,10 +378,25 @@ async function showVersion() {
   renderVersion();
 }
 
+// 키워드 편수 확인 결과표 (언어를 바꾸면 다시 그린다)
+let lastKeywordResults = null;
+function renderKeywordResults() {
+  if (!lastKeywordResults) return;
+  const body = $("#keyword-check-body");
+  body.innerHTML = "";
+  for (const row of lastKeywordResults) {
+    const tr = document.createElement("tr");
+    const count = row.count === null ? t("lookup_failed") : t("papers_n", { n: row.count });
+    tr.innerHTML = `<td>${esc(row.keyword)}</td><td>${esc(count)}</td>`;
+    body.appendChild(tr);
+  }
+}
+
 // 언어를 바꾸면 스크립트가 만든 문구(버전·기록·결과표)도 다시 그린다.
 let lastHistory = null;
 document.addEventListener("langchange", () => {
   renderVersion();
+  renderKeywordResults();
   if (lastHistory && !historyPanel.classList.contains("hidden")) renderHistory(lastHistory);
   loadResults();
 });

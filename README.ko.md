@@ -10,6 +10,17 @@
 > 개인 연구용 도구입니다. 오픈액세스 논문만 받으며, 로그인·결제가 필요한 페이지는 건너뛰고,
 > CAPTCHA는 항상 사람이 직접 풉니다.
 
+## 화면
+
+<p align="center">
+  <img src="docs/screenshots/overview-ko.png" alt="대시보드: Claude 연동, 설정, 키워드 편수 확인" width="760">
+</p>
+<p align="center">
+  <img src="docs/screenshots/pipeline-ko.png" alt="9단계 파이프라인 진행 상황" width="560">
+</p>
+
+화면 오른쪽 위 버튼으로 한국어/English를 바로 바꿀 수 있습니다 ([영어 화면](README.md#screenshots)).
+
 ---
 
 ## 주요 기능
@@ -50,12 +61,38 @@ PowerShell에서 한 단계씩 실행하거나, `run_pipeline.py`로 1~5단계�
 
 1. [최신 릴리스](../../releases/latest)에서 `AutoPaperCollectorSetup.exe`를 내려받습니다.
 2. 실행합니다. **"Windows의 PC 보호"** 창이 뜨면 **추가 정보 → 실행**을 누르세요
-   (코드 서명이 없는 설치 파일이라 처음에 한 번 뜹니다).
+   (코드 서명이 없는 설치 파일이라 뜹니다. 아래 [「Windows의 PC 보호」 창이 뜨는 이유](#windows의-pc-보호-창이-뜨는-이유) 참고).
 3. Python이 없으면 winget으로 자동 설치한 뒤, 필요한 라이브러리·Playwright 크로미움·
    구글 크롬을 준비합니다.
 4. 바탕 화면이나 시작 메뉴의 **Auto Paper Collector**를 실행하면 브라우저에 대시보드가 열립니다.
 
 > winget이 없는 오래된 PC에서는 아래 방법 B의 1번대로 Python을 먼저 설치하세요.
+
+#### 「Windows의 PC 보호」 창이 뜨는 이유
+
+설치 파일을 실행하면 Microsoft Defender SmartScreen이 아래처럼 파란 창을 띄우며 실행을 막을 수 있습니다.
+정상적인 현상입니다.
+
+- 이 설치 파일에는 **코드 서명이 없습니다.** 코드 서명 인증서는 유료이고, 이 프로그램은 무료 개인
+  프로젝트입니다. 또 Windows는 내려받은 사람이 아직 적은 새 파일이면 내용과 관계없이 이 창을 띄웁니다.
+- **바이러스가 발견됐다는 뜻이 아닙니다.** 백신이 실제로 위협을 찾으면 빨간색의 다른 경고가 뜹니다.
+
+| ① **추가 정보**를 누릅니다 | ② **실행**을 누릅니다 |
+| :---: | :---: |
+| <img src="docs/screenshots/smartscreen-1.png" alt="Windows의 PC 보호 — 추가 정보" width="360"> | <img src="docs/screenshots/smartscreen-2.png" alt="Windows의 PC 보호 — 실행 (게시자: 알 수 없는 게시자)" width="360"> |
+
+"게시자: 알 수 없는 게시자"라고 나오는 것도 서명이 없기 때문입니다.
+
+**진짜 파일인지 확인하려면**
+
+1. 이 저장소의 [릴리스](../../releases/latest) 페이지에서만 내려받으세요.
+2. 원하면 파일의 SHA-256 값을 릴리스 페이지의 파일 옆에 적힌 `sha256:` 값과 비교해 보세요.
+   PowerShell에서:
+   ```powershell
+   Get-FileHash "$env:USERPROFILE\Downloads\AutoPaperCollectorSetup.exe" -Algorithm SHA256
+   ```
+3. 설치 파일에 들어가는 소스 코드는 모두 이 저장소에 공개돼 있고, 직접 빌드할 수도 있습니다
+   ([설치 파일 만들기](#설치-파일-만들기) 참고).
 
 ### 방법 B — 소스 코드로 실행
 
@@ -144,6 +181,7 @@ auto-paper-collector/
 ├─ 실행.bat                     # 실행 파일
 ├─ webapp/                     # Flask 대시보드 (app.py, pipeline_runner.py, 한/영)
 ├─ build_tools/                # 설치 파일 빌드 (Inno Setup)
+├─ docs/screenshots/           # README에 쓰는 화면 이미지
 └─ MD/                         # 설계 노트와 Claude Code용 실행 설명서
 ```
 

@@ -10,6 +10,17 @@ a single Excel sheet with summaries and translations — all from a local web da
 > Built for personal research. Only open-access papers are collected; pages that
 > require login or payment are skipped, and CAPTCHAs are always solved by a person.
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/overview-en.png" alt="Dashboard: Claude connection, settings and keyword check" width="760">
+</p>
+<p align="center">
+  <img src="docs/screenshots/pipeline-en.png" alt="Nine-stage pipeline progress list" width="560">
+</p>
+
+The UI switches between Korean and English with one click ([Korean screenshots](README.ko.md#화면)).
+
 ---
 
 ## Features
@@ -52,12 +63,40 @@ Stages can also be run one by one from PowerShell, or all together with `run_pip
 
 1. Download `AutoPaperCollectorSetup.exe` from the [latest release](../../releases/latest).
 2. Run it. If Windows shows **"Windows protected your PC"**, click **More info → Run anyway**
-   (the installer is not code-signed).
+   (the installer is not code-signed — see [About the "Windows protected your PC" warning](#about-the-windows-protected-your-pc-warning)).
 3. The installer installs Python (via winget) if it is missing, then the required libraries,
    Playwright's Chromium and Google Chrome.
 4. Start **Auto Paper Collector** from the desktop or Start menu. The dashboard opens in your browser.
 
 > On older PCs without winget, install Python first (see Option B, step 1).
+
+#### About the "Windows protected your PC" warning
+
+When you run the installer, Microsoft Defender SmartScreen may block it with a blue window
+(shown below on Korean Windows). This is expected:
+
+- The installer is **not code-signed**. Code-signing certificates are paid, and this is a
+  free personal project. Windows also shows this warning for new files that few people have
+  downloaded yet, whatever their content.
+- It does **not** mean a virus was found. If antivirus actually detected something, you would
+  see a different, red "threat found" message.
+
+| ① Click **More info** | ② Click **Run anyway** |
+| :---: | :---: |
+| <img src="docs/screenshots/smartscreen-1.png" alt="Windows protected your PC — More info" width="360"> | <img src="docs/screenshots/smartscreen-2.png" alt="Windows protected your PC — Run anyway (Publisher: Unknown publisher)" width="360"> |
+
+"Publisher: Unknown publisher" also appears because the file is not signed.
+
+**To make sure the file is genuine**
+
+1. Download it only from this repository's [Releases](../../releases/latest) page.
+2. Optionally compare its SHA-256 hash with the `sha256:` value shown next to the file on the
+   release page. In PowerShell:
+   ```powershell
+   Get-FileHash "$env:USERPROFILE\Downloads\AutoPaperCollectorSetup.exe" -Algorithm SHA256
+   ```
+3. All source code that goes into the installer is in this repository, and you can build the
+   installer yourself (see [Building the installer](#building-the-installer)).
 
 ### Option B — From source
 
@@ -142,6 +181,7 @@ auto-paper-collector/
 ├─ 실행.bat                     # launcher
 ├─ webapp/                     # Flask dashboard (app.py, pipeline_runner.py, i18n)
 ├─ build_tools/                # installer build (Inno Setup)
+├─ docs/screenshots/           # images used in this README
 └─ MD/                         # design notes and run book for Claude Code (Korean)
 ```
 
