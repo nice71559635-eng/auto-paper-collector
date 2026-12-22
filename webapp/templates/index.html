@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>논문 수집 자동화 · Auto Paper Collector</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<!--
+  한/영 전환: data-i18n="키" 가 붙은 요소의 내용은 static/i18n.js 의 사전으로 바뀐다.
+  여기 적힌 한국어는 기본값(사전의 ko 와 동일)이라, 스크립트가 늦게 떠도 화면이 비지 않는다.
+-->
+<header>
+  <div class="header-row">
+    <h1 data-i18n="title">논문 수집 자동화</h1>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" class="lang-btn" data-lang="ko">한국어</button>
+      <button type="button" class="lang-btn" data-lang="en">English</button>
+    </div>
+  </div>
+  <p class="sub" data-i18n="subtitle">주제와 키워드만 입력하면 학술 논문 수집 → PDF 다운로드 → 요약 · 번역까지 자동 진행합니다.</p>
+  <nav class="topnav">
+    <a href="/tutorial" data-i18n="nav_tutorial">사용법 (튜토리얼)</a>
+  </nav>
+</header>
+
+<main>
+  <section class="card" id="claude-card">
+    <h2 data-i18n="claude_h">0. Claude 연동 (번역 자동화용, PC당 한 번)</h2>
+    <div class="claude-row">
+      <span id="claude-badge" class="badge unknown" data-i18n="claude_badge_unknown">확인 전</span>
+      <button id="btn-claude-check" class="btn secondary" data-i18n="claude_check">연동 상태 확인</button>
+      <button id="btn-claude-connect" class="btn primary" data-i18n="claude_connect">Claude 연동하기</button>
+    </div>
+    <p class="hint" id="claude-detail"></p>
+    <p class="hint" data-i18n="claude_hint1"><b>연동하기</b>를 누르면 작은 창이 뜨고 <b>브라우저에 승인 화면</b>이 열립니다.
+      <b>승인</b>을 누르면 끝입니다 — 창은 저절로 닫히거나, 닫으셔도 됩니다.
+      그다음 <b>연동 상태 확인</b>을 누르면 어떤 계정으로 연결됐는지 표시됩니다.</p>
+    <p class="hint" data-i18n="claude_hint2">번역(7단계)은 Claude를 <b>사람 없이 자동 호출</b>하는 방식이라, 앱 로그인과는
+      별개로 이 연동이 한 번 필요합니다. PC당 한 번만 하면 계속 유지됩니다.</p>
+    <p class="hint" data-i18n="claude_hint3">이 PC에 <strong>Claude Code가 없으면</strong> 먼저
+      <a href="https://claude.ai/download" target="_blank" rel="noopener">claude.ai/download</a>
+      에서 Claude 데스크톱 앱을 설치하세요. 설치하지 않으면 7단계(번역)에서 멈춥니다.</p>
+  </section>
+
+  <section class="card" id="config-card">
+    <h2 data-i18n="config_h">1. 설정</h2>
+    <div class="field">
+      <label for="topic" data-i18n="topic_label">주제 (파일/폴더 이름에 쓰일 짧은 라벨)</label>
+      <input id="topic" type="text" placeholder="예: OPAMP" data-i18n-ph="topic_ph">
+    </div>
+    <div class="field">
+      <label for="keywords" data-i18n="keywords_label">검색 키워드 (한 줄에 하나씩, 비우면 주제 이름으로 검색)</label>
+      <textarea id="keywords" rows="4" placeholder="operational amplifier&#10;CMOS operational amplifier"></textarea>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="target_count" data-i18n="count_label">목표 편수</label>
+        <input id="target_count" type="number" min="1" value="50">
+      </div>
+      <div class="field">
+        <label for="email" data-i18n="email_label">이메일 (학술 API 정중 사용)</label>
+        <input id="email" type="email" placeholder="you@example.com">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="base_dir" data-i18n="basedir_label">결과 저장 위치 (비우면 프로그램 폴더에 저장)</label>
+      <div class="row-inline">
+        <input id="base_dir" type="text" placeholder="예: D:\papers 또는 OneDrive 동기화 폴더" data-i18n-ph="basedir_ph">
+        <button id="btn-pick-folder" class="btn secondary" data-i18n="pick_folder">폴더 선택</button>
+      </div>
+      <p class="hint" data-i18n="basedir_hint">여러 PC를 쓰신다면 OneDrive·Google Drive 같은 동기화 폴더를 지정하면
+        다른 PC에서도 같은 결과를 이어서 볼 수 있습니다.</p>
+    </div>
+
+    <div class="field">
+      <label for="start_stage" data-i18n="start_stage_label">시작 단계 (보통 1단계. 일부를 수동으로 끝냈다면 그 다음 단계 선택)</label>
+      <select id="start_stage">
+        {% for s in stages %}
+        <option value="{{ s.id }}" data-label-ko="{{ s.label }}부터" data-label-en="From {{ s.label_en }}">{{ s.label }}부터</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="actions">
+      <button id="btn-check" class="btn secondary" data-i18n="btn_check">키워드 편수 확인</button>
+      <button id="btn-start" class="btn primary" data-i18n="btn_start">실행</button>
+      <button id="btn-history" class="btn secondary" title="이전에 실행한 설정 보기" data-i18n="btn_history" data-i18n-title="btn_history_title">기록</button>
+    </div>
+
+    <div id="history-panel" class="hidden">
+      <div class="row-inline history-head">
+        <strong data-i18n="history_h">실행 기록</strong>
+        <span class="hint" id="history-note"></span>
+        <button id="btn-history-clear" class="btn secondary small-btn" data-i18n="history_clear">전체 지우기</button>
+      </div>
+      <div id="history-list"></div>
+    </div>
+
+    <div id="keyword-check-result" class="hidden">
+      <table>
+        <thead><tr><th data-i18n="kw_col">키워드</th><th data-i18n="kw_count_col">실제 검색 편수</th></tr></thead>
+        <tbody id="keyword-check-body"></tbody>
+      </table>
+      <p class="hint" data-i18n="kw_hint">0편이거나 지나치게 적은 키워드는 더 짧고 일반적인 표현으로 바꾸는 것을 추천합니다.</p>
+    </div>
+  </section>
+
+  <section class="card" id="progress-card">
+    <h2 data-i18n="progress_h">2. 진행 상황</h2>
+    <ol id="stage-list">
+      {% for s in stages %}
+      <li data-stage-id="{{ s.id }}" data-kind="{{ s.kind }}" class="stage pending">
+        <span class="dot"></span>
+        <span class="label" data-label-ko="{{ s.label }}" data-label-en="{{ s.label_en }}">{{ s.label }}</span>
+        <span class="elapsed"></span>
+      </li>
+      {% endfor %}
+    </ol>
+    <div id="console-input" class="hidden">
+      <p class="hint notice" data-i18n="console_hint">사람 개입이 필요한 단계입니다. 크롬 창에서 CAPTCHA·수동 다운로드를 처리한 뒤
+        아래 '계속(Enter)'을 누르세요. 건너뛰려면 's'를 입력해 보내세요.</p>
+      <div class="row-inline">
+        <input id="stdin-text" type="text" placeholder="보통은 비워두고 '계속(Enter)' (건너뛰려면 s)" data-i18n-ph="stdin_ph">
+        <button id="btn-send-enter" class="btn primary" data-i18n="send_enter">계속(Enter)</button>
+        <button id="btn-send-text" class="btn secondary" data-i18n="send_text">입력 보내기</button>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="btn-skip" class="btn danger hidden" data-i18n="btn_skip">이 단계 강제 종료</button>
+      <button id="btn-resume" class="btn secondary hidden" data-i18n="btn_resume">실패한 단계부터 이어서 실행</button>
+    </div>
+    <pre id="log"></pre>
+  </section>
+
+  <section class="card" id="results-card">
+    <h2 data-i18n="results_h">3. 결과</h2>
+    <div id="results-empty" class="hint" data-i18n="results_empty">아직 완료된 결과가 없습니다.</div>
+    <table id="results-table" class="hidden">
+      <thead><tr><th data-i18n="col_topic">주제</th><th data-i18n="col_excel">엑셀</th><th>PDF</th></tr></thead>
+      <tbody id="results-body"></tbody>
+    </table>
+  </section>
+
+  <section class="card" id="feedback-card">
+    <h2 data-i18n="feedback_h">4. 문의 · 개선 요청</h2>
+    <p class="hint" data-i18n="feedback_hint">불편한 점이나 추가하고 싶은 기능을 남겨두세요. <b>남기기</b>를 누르면 이 PC의
+      <code>피드백.md</code>에 저장되고, 이어서 메일 앱이 열립니다 —
+      제목과 내용이 채워져 있으니 <b>보내기</b>만 누르면 개발자에게 전달됩니다.</p>
+    <div class="field">
+      <label for="fb-category" data-i18n="fb_category">분류</label>
+      <!-- value 는 언어와 무관하게 한국어로 고정(피드백.md·메일에 같은 분류명이 남도록) -->
+      <select id="fb-category">
+        <option value="버그 · 오류" data-i18n="fb_bug">버그 · 오류</option>
+        <option value="기능 요청" data-i18n="fb_feature">기능 요청</option>
+        <option value="사용법 문의" data-i18n="fb_usage">사용법 문의</option>
+        <option value="기타" data-i18n="fb_etc">기타</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="fb-message" data-i18n="fb_message">내용</label>
+      <textarea id="fb-message" rows="4" placeholder="예: 결과 폴더를 바로 여는 버튼이 있으면 좋겠어요" data-i18n-ph="fb_ph"></textarea>
+    </div>
+    <div class="actions">
+      <button id="btn-feedback-send" class="btn primary" data-i18n="fb_send">남기기</button>
+      <button id="btn-feedback-view" class="btn secondary" data-i18n="fb_view">지금까지 남긴 내용 보기</button>
+    </div>
+    <pre id="feedback-view" class="hidden"></pre>
+  </section>
+
+  <section class="card" id="edit-card">
+    <h2 data-i18n="edit_h">5. 편집 모드 — 내 방식대로 고치기</h2>
+    <p class="hint" data-i18n="edit_hint">이 프로그램을 쓰다가 <b>"이건 이렇게 바뀌었으면"</b> 싶은 게 생기면, 코드를 직접
+      만지지 않고 <b>Claude Code에게 말로 시켜서</b> 고칠 수 있습니다. 아래 버튼을 누르면
+      <b>Claude 앱의 Code 화면</b>이 이 프로그램 폴더로 열립니다. 거기에 시작 문장을 붙여넣고
+      원하는 것을 적으세요. <span class="muted">(앱 화면을 열지 못하면 콘솔 창으로 열립니다 — 기능은 같습니다)</span></p>
+
+    <div class="actions">
+      <button id="btn-edit-open" class="btn primary" data-i18n="edit_open">편집 모드 열기</button>
+      <button id="btn-edit-copy" class="btn secondary" data-i18n="edit_copy">시작 문장 복사</button>
+    </div>
+
+    <pre id="edit-prompt" class="hidden"></pre>
+
+    <p class="hint notice" data-i18n="edit_notice">주의: 여기서 고친 내용은 <b>다음 업데이트 때 덮어써집니다.</b>
+      그래서 시작 문장에 "바꾼 내용을 <code>내_수정내역.md</code>에 적어두라"는 지시가 들어 있습니다.
+      이 파일은 업데이트해도 지워지지 않으니, 업데이트 후 그 파일을 Claude Code에 보여주면
+      같은 수정을 다시 적용할 수 있습니다.</p>
+  </section>
+
+  <p class="muted small" id="version-line"></p>
+</main>
+
+<script src="{{ url_for('static', filename='i18n.js') }}"></script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

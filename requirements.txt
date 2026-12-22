@@ -1,0 +1,13 @@
+# Auto Paper Collector — Python dependencies (Python 3.10+)
+# After installing, also run:  python -m playwright install chromium
+requests
+pandas
+openpyxl
+tqdm
+beautifulsoup4
+playwright
+undetected-chromedriver
+selenium
+flask
+pypdf
+python-docx

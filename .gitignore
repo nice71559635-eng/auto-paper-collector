@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.bak
+
+# Collected results (never commit papers or PDFs)
+논문 list/
+작업기록/
+번역작업/
+*_pdf/
+*_total_pdf/
+*_dl_tmp/
+*_작업이력.md
+*_landing_state.json
+*.xlsx
+*.pdf
+
+# Local personal data
+실행기록.json
+피드백.md
+내_수정내역.md
+편집모드_로그.txt
+
+# Installer build output
+build_tools/staging/
+webapp/static/downloads/

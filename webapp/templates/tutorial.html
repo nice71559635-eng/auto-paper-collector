@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사용법 · Tutorial — Auto Paper Collector</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<!-- 튜토리얼은 문장이 길어 키 단위 번역 대신 언어별 블록을 통째로 두고 i18n.js가 하나만 보여준다. -->
+<header>
+  <div class="header-row">
+    <h1 data-i18n="tut_title">사용법 (튜토리얼)</h1>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" class="lang-btn" data-lang="ko">한국어</button>
+      <button type="button" class="lang-btn" data-lang="en">English</button>
+    </div>
+  </div>
+  <p class="sub" data-i18n="tut_sub">처음 쓰신다면 이 순서대로 따라 하시면 됩니다.</p>
+  <nav class="topnav"><a href="/" data-i18n="tut_back">← 대시보드로 돌아가기</a></nav>
+</header>
+
+<main data-lang-block="ko">
+  <section class="card">
+    <h2>이 프로그램이 하는 일</h2>
+    <p>주제와 키워드만 입력하면 학술 데이터베이스(OpenAlex·Crossref·Semantic Scholar·Unpaywall)에서
+      관련 논문 목록을 모으고, <strong>오픈액세스(무료 공개)</strong>로 받을 수 있는 PDF를 내려받아
+      엑셀 한 장으로 정리합니다. 각 논문에는 한글 요약도 자동으로 채워집니다.</p>
+  </section>
+
+  <section class="card">
+    <h2>처음 한 번만 하는 준비</h2>
+    <ol class="steps">
+      <li><strong>Claude 연동</strong> — 대시보드 맨 위 <em>0번</em> 칸에서 'Claude 연동하기'를 누르고,
+        새로 뜬 창에서 로그인하세요. 번역 자동화에 쓰입니다. PC마다 한 번만 하면 됩니다.</li>
+      <li><strong>결과 저장 위치 정하기</strong> — <em>1번 설정</em>의 '결과 저장 위치'에서 폴더를 고르세요.
+        비워두면 프로그램이 설치된 폴더에 저장됩니다. PC를 여러 대 쓰신다면 OneDrive 같은
+        동기화 폴더를 지정하면 어느 PC에서든 같은 결과를 볼 수 있습니다.</li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>수집하기 — 순서대로</h2>
+    <ol class="steps">
+      <li><strong>주제 입력</strong> — 파일 이름에 쓰일 짧은 라벨입니다. 예: <code>OPAMP</code>, <code>MCSA</code></li>
+      <li><strong>검색 키워드 입력</strong> — 한 줄에 하나씩. 여러 개일수록 정확해집니다.</li>
+      <li><strong>'키워드 편수 확인' 클릭</strong> — 각 키워드로 실제 논문이 몇 편 잡히는지 미리 보여줍니다.
+        <span class="warn">0편이거나 너무 적은 키워드</span>는 더 짧고 일반적인 표현으로 바꾸세요.
+        (예: 너무 긴 구문 대신 통용되는 약어)</li>
+      <li><strong>목표 편수 · 이메일 입력</strong> — 이메일은 학술 API를 정중하게 사용하기 위한 연락처입니다.</li>
+      <li><strong>'실행' 클릭</strong> — 9단계가 순서대로 진행되고, 진행 상황이 실시간으로 표시됩니다.</li>
+    </ol>
+    <p class="hint">100편 기준으로 전체가 <strong>40분~1시간</strong> 정도 걸립니다.
+      중간에 브라우저를 닫아도 작업은 계속되며, 다시 접속하면 이어서 볼 수 있습니다.</p>
+  </section>
+
+  <section class="card">
+    <h2>중간에 멈추고 나를 기다리는 순간</h2>
+    <p><strong>5단계(최종 다운로드)</strong>에서는 크롬 창이 자동으로 뜹니다.
+      CAPTCHA(로봇이 아닙니다 확인)나 수동 다운로드가 필요할 때입니다.</p>
+    <ol class="steps">
+      <li>뜬 크롬 창에서 직접 CAPTCHA를 풀거나 PDF를 받으세요.</li>
+      <li>대시보드로 돌아와 <strong>'계속(Enter)'</strong> 버튼을 누르면 이어서 진행됩니다.</li>
+      <li>그 논문을 건너뛰고 싶으면 입력칸에 <code>s</code>를 넣고 '입력 보내기'를 누르세요.</li>
+    </ol>
+    <p class="hint">CAPTCHA는 반드시 사람이 직접 풀어야 합니다 — 프로그램이 자동으로 풀지 않습니다.</p>
+  </section>
+
+  <section class="card">
+    <h2>중간에 실패했을 때</h2>
+    <p>어떤 단계에서 오류가 나면 그 자리에서 멈추고, <strong>'실패한 단계부터 이어서 실행'</strong>
+      버튼이 나타납니다. 원인을 해결한 뒤(예: Claude 로그인) 그 버튼을 누르면
+      앞 단계를 다시 하지 않고 실패한 지점부터 이어서 진행합니다.</p>
+  </section>
+
+  <section class="card">
+    <h2>결과 보기</h2>
+    <table>
+      <thead><tr><th>결과물</th><th>내용</th></tr></thead>
+      <tbody>
+        <tr><td><code>논문 list/{주제}_논문_list.xlsx</code></td>
+            <td>논문 목록 + 검색 근거(키워드·적합도 점수) + 한글 요약</td></tr>
+        <tr><td><code>{주제}_total_pdf/</code></td><td>확보한 PDF 원문 모음</td></tr>
+        <tr><td><code>{주제}_작업이력.md</code></td><td>실패 사유·통계 기록</td></tr>
+      </tbody>
+    </table>
+    <p class="hint">PDF를 전부 확보하지 못하는 것은 정상입니다 — 유료 논문이거나 출판사가 링크를
+      삭제한 경우가 있습니다. 사유는 작업이력에 기록됩니다.</p>
+  </section>
+
+  <section class="card">
+    <h2>자주 겪는 문제</h2>
+    <table>
+      <thead><tr><th>상황</th><th>해결</th></tr></thead>
+      <tbody>
+        <tr><td>저장 오류가 남</td><td>결과 엑셀 파일을 엑셀에서 열어뒀는지 확인하고 닫으세요.</td></tr>
+        <tr><td>7단계 번역에서 멈춤</td><td>Claude 연동이 안 된 상태입니다. 0번 칸에서 로그인 후 '이어서 실행'.</td></tr>
+        <tr><td>진행이 멈춘 것 같음</td><td>5단계라면 크롬 창에서 사람 확인을 기다리는 중입니다.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>이용 원칙</h2>
+    <ul class="steps">
+      <li>오픈액세스(무료 공개) 논문만 받습니다. 로그인·결제가 필요한 페이지는 건너뜁니다.</li>
+      <li>서버에 부담을 주지 않도록 요청 사이에 자동으로 간격을 둡니다.</li>
+      <li>CAPTCHA는 사람이 직접 풉니다 — 자동으로 풀지 않습니다.</li>
+      <li>개인 연구 목적으로만 사용하세요.</li>
+    </ul>
+  </section>
+</main>
+
+<main data-lang-block="en" class="hidden">
+  <section class="card">
+    <h2>What this program does</h2>
+    <p>Enter a topic and a few keywords. The app collects matching papers from scholarly databases
+      (OpenAlex, Crossref, Semantic Scholar, Unpaywall), downloads the PDFs that are available as
+      <strong>open access</strong>, and organizes everything into a single Excel sheet.
+      Each paper also gets an automatically generated summary.</p>
+  </section>
+
+  <section class="card">
+    <h2>One-time setup</h2>
+    <ol class="steps">
+      <li><strong>Connect Claude</strong> — In box <em>0</em> at the top of the dashboard, click
+        "Connect Claude" and sign in from the window that opens. It is used for automatic translation.
+        You only need to do this once per PC.</li>
+      <li><strong>Choose an output folder</strong> — Pick a folder under "Output folder" in
+        <em>1. Settings</em>. If left empty, results are saved in the program folder. If you use
+        several PCs, a synced folder such as OneDrive lets you see the same results everywhere.</li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>Collecting papers — step by step</h2>
+    <ol class="steps">
+      <li><strong>Enter a topic</strong> — A short label used in file names, e.g. <code>OPAMP</code>, <code>MCSA</code>.</li>
+      <li><strong>Enter search keywords</strong> — One per line. More keywords give more precise results.</li>
+      <li><strong>Click "Check keyword counts"</strong> — Shows how many papers each keyword actually finds.
+        <span class="warn">Keywords with 0 or very few hits</span> should be replaced with shorter,
+        more common phrases (e.g. a widely used abbreviation instead of a long phrase).</li>
+      <li><strong>Enter target count and email</strong> — The email is a contact address for polite use of scholarly APIs.</li>
+      <li><strong>Click "Run"</strong> — The 9 stages run in order and progress is shown live.</li>
+    </ol>
+    <p class="hint">For 100 papers the whole run takes about <strong>40–60 minutes</strong>.
+      Closing the browser does not stop the job; reopen the dashboard to keep watching.</p>
+  </section>
+
+  <section class="card">
+    <h2>When the app waits for you</h2>
+    <p>In <strong>Stage 5 (final browser download)</strong> a Chrome window opens automatically,
+      when a CAPTCHA ("I'm not a robot") or a manual download is needed.</p>
+    <ol class="steps">
+      <li>Solve the CAPTCHA or download the PDF yourself in that Chrome window.</li>
+      <li>Come back to the dashboard and click <strong>"Continue (Enter)"</strong>.</li>
+      <li>To skip that paper, type <code>s</code> in the input box and click "Send input".</li>
+    </ol>
+    <p class="hint">CAPTCHAs must always be solved by a person — the program never solves them automatically.</p>
+  </section>
+
+  <section class="card">
+    <h2>If a stage fails</h2>
+    <p>The run stops at the failing stage and a <strong>"Resume from failed stage"</strong> button appears.
+      Fix the cause (e.g. sign in to Claude) and click it — earlier stages are not repeated.</p>
+  </section>
+
+  <section class="card">
+    <h2>Results</h2>
+    <table>
+      <thead><tr><th>Output</th><th>Contents</th></tr></thead>
+      <tbody>
+        <tr><td><code>논문 list/{topic}_논문_list.xlsx</code></td>
+            <td>Paper list + search evidence (keywords, relevance score) + summary</td></tr>
+        <tr><td><code>{topic}_total_pdf/</code></td><td>All downloaded PDFs</td></tr>
+        <tr><td><code>{topic}_작업이력.md</code></td><td>Failure reasons and statistics</td></tr>
+      </tbody>
+    </table>
+    <p class="hint">It is normal not to get every PDF — some papers are paywalled or the publisher
+      removed the link. Reasons are recorded in the work log.</p>
+  </section>
+
+  <section class="card">
+    <h2>Common issues</h2>
+    <table>
+      <thead><tr><th>Situation</th><th>Fix</th></tr></thead>
+      <tbody>
+        <tr><td>Save error</td><td>Check whether the result Excel file is open in Excel, and close it.</td></tr>
+        <tr><td>Stops at Stage 7 (translation)</td><td>Claude is not connected. Sign in from box 0, then "Resume".</td></tr>
+        <tr><td>Looks frozen</td><td>If it is Stage 5, it is waiting for you in the Chrome window.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Usage principles</h2>
+    <ul class="steps">
+      <li>Only open-access papers are downloaded. Pages requiring login or payment are skipped.</li>
+      <li>Requests are automatically spaced out to avoid burdening servers.</li>
+      <li>CAPTCHAs are solved by a person — never automatically.</li>
+      <li>For personal research use only.</li>
+    </ul>
+  </section>
+</main>
+
+<script src="{{ url_for('static', filename='i18n.js') }}"></script>
+</body>
+</html>
